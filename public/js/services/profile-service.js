@@ -1,64 +1,56 @@
 import { getBackend, unwrap } from '../core/supabase.js';
-import { splitLinks, validateProfile } from './profile-validation.js';
+import {
+  splitLinks,
+  validateProfile,
+  validateMobileNumber
+} from './profile-validation.js';
 
 const KEY = 'tcp.profile.v1';
 
 const storage = {
   read: () => localStorage.getItem(KEY),
-  write: (text) => localStorage.setItem(KEY, text)
+  write: text => localStorage.setItem(KEY, text)
 };
 
 function checked(profile) {
   const { values, errors } = validateProfile(profile);
 
   if (Object.keys(errors).length) {
-    throw new Error('Profile is invalid');
+    throw new Error('Profile is invalid.');
   }
 
   return values;
 }
 
-function validateMobile(value) {
-  const mobile = String(value ?? '').trim();
-
-  if (!mobile) return '';
-
-  if (!/^\+?[1-9]\d{6,14}$/.test(mobile)) {
-    throw new Error('Enter a valid mobile number with country code.');
-  }
-
-  return mobile;
+function toDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }
 
 export function getLocalProfile() {
   const text = storage.read();
-
   return text === null ? null : checked(JSON.parse(text));
 }
-
-const toDataUrl = (blob) => new Promise((resolve, reject) => {
-  const reader = new FileReader();
-
-  reader.onload = () => resolve(reader.result);
-  reader.onerror = () => reject(reader.error);
-
-  reader.readAsDataURL(blob);
-});
 
 export async function getProfile() {
   const backend = await getBackend();
 
-  if (!backend) return getLocalProfile();
+  if (!backend) {
+    return getLocalProfile();
+  }
 
-  const { db } = backend;
-  const id = backend.userId ?? backend.ownerId;
+  const { db, userId } = backend;
 
-  if (!id) return null;
+  if (!userId) return null;
 
   const row = unwrap(
     await db.from('profiles')
       .select()
-      .eq('user_id', id)
+      .eq('user_id', userId)
       .maybeSingle()
   );
 
@@ -67,36 +59,36 @@ export async function getProfile() {
   const links = unwrap(
     await db.from('social_links')
       .select()
-      .eq('user_id', id)
+      .eq('user_id', userId)
       .eq('is_published', true)
       .order('position')
   );
 
-  const find = (kind) =>
-    links.find((link) => link.kind === kind)?.url ?? '';
+  const find = kind =>
+    links.find(link => link.kind === kind)?.url ?? '';
 
   let photo = '';
 
   if (row.photo_path) {
-    const { data } = await db.storage
+    const { data, error } = await db.storage
       .from('portraits')
       .download(row.photo_path);
+
+    if (error) throw new Error(error.message);
 
     if (data) photo = await toDataUrl(data);
   }
 
-  // Only the authenticated owner can read their private mobile number.
+  // Private number is fetched only for the authenticated owner.
   let mobileNumber = '';
 
-  if (backend.userId && backend.userId === id) {
-    const contact = unwrap(
-      await db.from('contact_settings')
-        .select('mobile_number')
-        .eq('user_id', id)
-        .maybeSingle()
-    );
+  const settings = await db.from('contact_settings')
+    .select('mobile_number')
+    .eq('user_id', userId)
+    .maybeSingle();
 
-    mobileNumber = contact?.mobile_number ?? '';
+  if (!settings.error && settings.data) {
+    mobileNumber = settings.data.mobile_number ?? '';
   }
 
   return {
@@ -108,26 +100,32 @@ export async function getProfile() {
       github: find('github'),
       linkedin: find('linkedin'),
       links: links
-        .filter((link) => link.kind === 'other')
-        .map((link) => link.url)
+        .filter(link => link.kind === 'other')
+        .map(link => link.url)
         .join('\n'),
       contactEmail: row.contact_email ?? '',
       photo
     }),
-    mobileNumber
+    mobileNumber,
+    requestEnabled: row.request_enabled ?? false
   };
 }
 
 export async function saveProfile(profile) {
   const values = checked(profile);
-  const mobileNumber = validateMobile(profile.mobileNumber);
+
+  const mobileNumber = String(profile.mobileNumber ?? '').trim();
+  const mobileError = validateMobileNumber(mobileNumber);
+
+  if (mobileError) {
+    throw new Error(mobileError);
+  }
 
   const backend = await getBackend();
 
-  // Local-only fallback.
   if (!backend) {
     storage.write(JSON.stringify(values));
-    return { ...values, mobileNumber };
+    return { ...values, mobileNumber: '' };
   }
 
   const { db, userId } = backend;
@@ -136,71 +134,64 @@ export async function saveProfile(profile) {
     throw new Error('Sign in on the Account page first.');
   }
 
-  // Upload profile photograph.
   const path = `${userId}/portrait.jpg`;
 
   if (values.photo) {
     const blob = await (await fetch(values.photo)).blob();
 
-    unwrap(
-      await db.storage.from('portraits').upload(
-        path,
-        blob,
-        {
-          upsert: true,
-          contentType: 'image/jpeg',
-          cacheControl: '0'
-        }
-      )
-    );
+    unwrap(await db.storage.from('portraits').upload(
+      path,
+      blob,
+      {
+        upsert: true,
+        contentType: 'image/jpeg',
+        cacheControl: '0'
+      }
+    ));
   }
 
-  // Preserve existing social link structure.
   const links = [
     ['github', values.github],
     ['linkedin', values.linkedin],
-    ...splitLinks(values.links).map((url) => ['other', url])
+    ...splitLinks(values.links).map(url => ['other', url])
   ]
     .filter(([, url]) => url)
-    .map(([kind, url]) => ({ kind, url }));
+    .map(([kind, url], position) => ({ kind, url, position }));
 
-  // Save existing profile through the existing database function.
-  unwrap(
-    await db.rpc('save_profile', {
-      p_name: values.fullName,
-      p_title: values.title,
-      p_education: values.education,
-      p_about: values.about,
-      p_photo: values.photo ? path : null,
-      p_links: links
-    })
-  );
+  unwrap(await db.rpc('save_profile', {
+    p_name: values.fullName,
+    p_title: values.title,
+    p_education: values.education,
+    p_about: values.about,
+    p_photo: values.photo ? path : null,
+    p_links: links
+  }));
 
-  // Save public Gmail address.
-  unwrap(
-    await db.from('profiles')
-      .update({ contact_email: values.contactEmail || null })
-      .eq('user_id', userId)
-  );
+  // Public email belongs in the public profile.
+  unwrap(await db.from('profiles')
+    .update({ contact_email: values.contactEmail || null })
+    .eq('user_id', userId));
 
-  // Save private mobile number separately.
-  unwrap(
-    await db.from('contact_settings')
-      .upsert({
-        user_id: userId,
-        mobile_number: mobileNumber || null,
-        updated_at: new Date().toISOString()
-      }, {
-        onConflict: 'user_id'
-      })
-  );
-
-  // Remove old photograph if the user removed it.
-  if (!values.photo) {
-    unwrap(
-      await db.storage.from('portraits').remove([path])
-    );
+  // Private number is stored separately.
+  if (mobileNumber) {
+    unwrap(await db.from('contact_settings').upsert({
+      user_id: userId,
+      mobile_number: mobileNumber,
+      updated_at: new Date().toISOString()
+    }));
+  } else {
+    unwrap(await db.from('contact_settings')
+      .delete()
+      .eq('user_id', userId));
   }
 
-  return { ...values, mobileNumber };
+  if (!values.photo) {
+    unwrap(await db.storage.from('portraits').remove([path]));
+  }
+
+  return {
+    ...values,
+    mobileNumber,
+    requestEnabled: true
+  };
 }
