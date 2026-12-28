@@ -1,4 +1,3 @@
-
 import { getBackend, unwrap } from '../core/supabase.js';
 import {
   splitLinks,
@@ -37,6 +36,7 @@ export function getLocalProfile() {
   return text === null ? null : checked(JSON.parse(text));
 }
 
+// Public profile data. Never fetch the private mobile number here.
 export async function getProfile() {
   const backend = await getBackend();
 
@@ -80,8 +80,6 @@ export async function getProfile() {
     if (data) photo = await toDataUrl(data);
   }
 
-  // Public profile data only.
-  // Never fetch or return the private mobile number here.
   return {
     ...checked({
       fullName: row.full_name,
@@ -98,6 +96,30 @@ export async function getProfile() {
       photo
     }),
     requestEnabled: row.request_enabled ?? false
+  };
+}
+
+// Private settings. Only the authenticated portfolio owner can retrieve them.
+export async function getPrivateContactSettings() {
+  const backend = await getBackend();
+
+  if (!backend?.db || !backend.userId) {
+    return { mobileNumber: '' };
+  }
+
+  if (backend.userId !== backend.ownerId) {
+    throw new Error('Only the portfolio owner can access contact settings.');
+  }
+
+  const settings = unwrap(
+    await backend.db.from('contact_settings')
+      .select('mobile_number')
+      .eq('user_id', backend.userId)
+      .maybeSingle()
+  );
+
+  return {
+    mobileNumber: settings?.mobile_number ?? ''
   };
 }
 
@@ -118,10 +140,10 @@ export async function saveProfile(profile) {
     return { ...values, mobileNumber: '' };
   }
 
-  const { db, userId } = backend;
+  const { db, userId, ownerId } = backend;
 
-  if (!userId) {
-    throw new Error('Sign in on the Account page first.');
+  if (!userId || userId !== ownerId) {
+    throw new Error('Sign in as the portfolio owner first.');
   }
 
   const path = `${userId}/portrait.jpg`;
@@ -157,12 +179,12 @@ export async function saveProfile(profile) {
     p_links: links
   }));
 
-  // Public email belongs in the public profile.
+  // Public contact email.
   unwrap(await db.from('profiles')
     .update({ contact_email: values.contactEmail || null })
     .eq('user_id', userId));
 
-  // Private mobile number is stored separately.
+  // Private mobile number.
   if (mobileNumber) {
     unwrap(await db.from('contact_settings').upsert({
       user_id: userId,
