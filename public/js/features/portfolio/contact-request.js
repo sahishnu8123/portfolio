@@ -5,13 +5,21 @@ function createElement(tag, attributes = {}, text = '') {
 
   Object.assign(node, attributes);
 
-  if (text) node.textContent = text;
+  if (text) {
+    node.textContent = text;
+  }
 
   return node;
 }
 
 export function initContactRequest(button, ownerId) {
   if (!button || !ownerId) return;
+
+  if (button.dataset.requestInitialized === 'true') {
+    return;
+  }
+
+  button.dataset.requestInitialized = 'true';
 
   let dialog;
 
@@ -24,7 +32,11 @@ export function initContactRequest(button, ownerId) {
     dialog = document.createElement('dialog');
     dialog.className = 'request-dialog';
 
-    const heading = createElement('h2', {}, 'Request Mobile Number');
+    const heading = createElement(
+      'h2',
+      {},
+      'Request Mobile Number'
+    );
 
     const description = createElement(
       'p',
@@ -35,49 +47,72 @@ export function initContactRequest(button, ownerId) {
     const form = document.createElement('form');
     form.method = 'dialog';
 
-    const nameLabel = createElement('label', {
-      htmlFor: 'visitorName'
-    }, 'Your name');
+    const nameLabel = createElement(
+      'label',
+      { htmlFor: 'visitorName' },
+      'Your name'
+    );
 
-    const nameInput = createElement('input', {
-      id: 'visitorName',
-      name: 'visitor_name',
-      type: 'text',
-      required: true,
-      minLength: 2,
-      maxLength: 100,
-      autocomplete: 'name'
+    const nameInput = createElement(
+      'input',
+      {
+        id: 'visitorName',
+        name: 'visitor_name',
+        type: 'text',
+        required: true,
+        minLength: 2,
+        maxLength: 100,
+        autocomplete: 'name'
+      }
+    );
+
+    const emailLabel = createElement(
+      'label',
+      { htmlFor: 'visitorEmail' },
+      'Your email'
+    );
+
+    const emailInput = createElement(
+      'input',
+      {
+        id: 'visitorEmail',
+        name: 'visitor_email',
+        type: 'email',
+        required: true,
+        maxLength: 254,
+        autocomplete: 'email'
+      }
+    );
+
+    const status = createElement(
+      'p',
+      {
+        role: 'status',
+        className: 'request-status'
+      }
+    );
+
+    const submit = createElement(
+      'button',
+      {
+        type: 'submit',
+        className: 'button'
+      },
+      'Send Request'
+    );
+
+    const close = createElement(
+      'button',
+      {
+        type: 'button',
+        className: 'button secondary'
+      },
+      'Cancel'
+    );
+
+    close.addEventListener('click', () => {
+      dialog.close();
     });
-
-    const emailLabel = createElement('label', {
-      htmlFor: 'visitorEmail'
-    }, 'Your email');
-
-    const emailInput = createElement('input', {
-      id: 'visitorEmail',
-      name: 'visitor_email',
-      type: 'email',
-      required: true,
-      maxLength: 254,
-      autocomplete: 'email'
-    });
-
-    const status = createElement('p', {
-      role: 'status',
-      className: 'request-status'
-    });
-
-    const submit = createElement('button', {
-      type: 'submit',
-      className: 'button'
-    }, 'Send Request');
-
-    const close = createElement('button', {
-      type: 'button',
-      className: 'button secondary'
-    }, 'Cancel');
-
-    close.addEventListener('click', () => dialog.close());
 
     form.append(
       nameLabel,
@@ -89,13 +124,20 @@ export function initContactRequest(button, ownerId) {
       close
     );
 
-    dialog.append(heading, description, form);
+    dialog.append(
+      heading,
+      description,
+      form
+    );
+
     document.body.append(dialog);
 
     form.addEventListener('submit', async event => {
       event.preventDefault();
 
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity()) {
+        return;
+      }
 
       submit.disabled = true;
       status.textContent = 'Sending your request...';
@@ -118,27 +160,49 @@ export function initContactRequest(button, ownerId) {
           throw new Error('Email address is too long.');
         }
 
+        /*
+         * Secure database function.
+         * No direct table insertion.
+         */
         unwrap(
-          await backend.db.from('contact_requests').insert({
-            owner_id: ownerId,
-            visitor_name: name,
-            visitor_email: email
-          })
+          await backend.db.rpc(
+            'submit_contact_request',
+            {
+              p_owner_id: ownerId,
+              p_visitor_name: name,
+              p_visitor_email: email
+            }
+          )
         );
 
-        status.textContent = 'Your request was submitted successfully.';
+        status.textContent =
+          'Your request was submitted successfully.';
+
         form.reset();
 
-        setTimeout(() => dialog.close(), 1800);
+        setTimeout(() => {
+          dialog.close();
+        }, 1800);
 
       } catch (error) {
-        status.textContent = error.message || 'Could not submit your request.';
+        console.error('Contact request failed:', error);
+
+        status.textContent =
+          error.message || 'Could not submit your request.';
+
       } finally {
         submit.disabled = false;
       }
     });
 
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) {
+        dialog.close();
+      }
+    });
+
     dialog.showModal();
+
     nameInput.focus();
   });
 }
