@@ -15,9 +15,9 @@
 }
 
 html {
+  width: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
-  width: 100%;
 }
 
 body {
@@ -27,7 +27,7 @@ body {
   overflow-x: hidden;
   background-color: var(--bg);
   color: var(--text);
-  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 18px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
 
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' fill='%2322d3ee' fill-opacity='.07' font-family='monospace' font-size='13'%3E%3Ctext x='8' y='22'%3E0 1 1 0%3C/text%3E%3Ctext x='82' y='58'%3E1 0 0 1%3C/text%3E%3Ctext x='30' y='102'%3E1 1 0 1 0%3C/text%3E%3C/svg%3E");
 }
@@ -42,7 +42,6 @@ body::after {
   background: url(../assets/icons/dragon.svg) center/contain no-repeat;
   opacity: .05;
   pointer-events: none;
-  z-index: 0;
 }
 
 a {
@@ -55,20 +54,17 @@ a {
   color: var(--bg);
   font-weight: 700;
   text-decoration: none;
-  padding: .7rem 1.2rem;
+  padding: .8rem 1.4rem;
   border-radius: 6px;
+  font-size: 1rem;
 }
 
 [hidden] {
   display: none !important;
 }
 
-img,
-canvas {
-  max-width: 100%;
-}
-
 img {
+  max-width: 100%;
   height: auto;
 }
 
@@ -78,14 +74,14 @@ img {
 }
 
 h1 {
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  font-size: clamp(2.8rem, 5vw, 4.5rem);
   line-height: 1.08;
   letter-spacing: -.02em;
   margin: 0 0 1rem;
 }
 
 h2 {
-  font-size: 1.6rem;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
   margin: 0 0 .5rem;
 }
 
@@ -110,23 +106,24 @@ h2 {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  padding: .75rem max(24px, calc((100% - 1200px) / 2));
+  padding: .9rem max(5%, calc((100% - 1600px) / 2));
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 
 .brand {
   display: flex;
-  gap: .5rem;
+  gap: .6rem;
   align-items: center;
   color: var(--text);
   font-weight: 700;
   text-decoration: none;
+  font-size: 1.15rem;
 }
 
 nav {
   display: flex;
-  gap: 1.5rem;
+  gap: 1.8rem;
 }
 
 nav a {
@@ -151,12 +148,13 @@ nav a:hover {
 
 main,
 footer {
-  width: min(1200px, calc(100% - 48px));
+  width: 92%;
+  max-width: 1600px;
   margin-inline: auto;
 }
 
 section {
-  padding: 3.5rem 0;
+  padding: 4rem 0;
 }
 
 footer {
@@ -170,14 +168,37 @@ footer {
   margin-top: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
+  body {
+    font-size: 17px;
+  }
+
   main,
   footer {
-    width: calc(100% - 32px);
+    width: 94%;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    font-size: 16px;
+  }
+
+  main,
+  footer {
+    width: 94%;
   }
 
   .top {
-    padding-inline: 16px;
+    padding-inline: 3%;
+  }
+
+  section {
+    padding: 3rem 0;
+  }
+
+  nav {
+    gap: 1rem;
   }
 }
 
@@ -196,12 +217,13 @@ footer {
   .js nav.open {
     display: flex;
   }
-}
 
-@media (max-width: 480px) {
-  main,
-  footer {
-    width: calc(100% - 24px);
+  h1 {
+    font-size: clamp(2.3rem, 9vw, 3rem);
+  }
+
+  h2 {
+    font-size: 1.7rem;
   }
 }
 
