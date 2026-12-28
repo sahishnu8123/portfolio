@@ -1,21 +1,29 @@
-
 import { getProfile } from '../../services/profile-service.js';
 import { splitLinks } from '../../services/profile-validation.js';
+import { getBackend } from '../../core/supabase.js';
+
 import { showTracker } from './tracker.js';
 import { getPortfolio } from '../../services/portfolio-service.js';
-import { getBackend } from '../../core/supabase.js';
 import { initContactRequest } from './contact-request.js';
 
 function el(tag, text, ...children) {
   const node = document.createElement(tag);
-  if (text !== null) node.textContent = text;
+
+  if (text !== null) {
+    node.textContent = text;
+  }
+
   node.append(...children);
+
   return node;
 }
 
 function platformName(url) {
   try {
-    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    const host = new URL(url)
+      .hostname
+      .replace(/^www\./, '')
+      .toLowerCase();
 
     const platforms = {
       'github.com': 'GitHub',
@@ -75,17 +83,24 @@ async function showProfile(root) {
   set('education', profile.education);
   set('about', profile.about);
 
+  /*
+   * Profile photo.
+   */
   const portrait = root.querySelector('[data-portrait]');
 
   if (portrait) {
-    if (profile.photo) portrait.src = profile.photo;
+    if (profile.photo) {
+      portrait.src = profile.photo;
+    }
 
     portrait.alt = profile.fullName
       ? `Portrait of ${profile.fullName}`
       : 'Profile photo';
   }
 
-  // Gmail contact
+  /*
+   * Gmail contact.
+   */
   const emailButton = root.querySelector('[data-contact-email]');
 
   if (emailButton) {
@@ -97,13 +112,16 @@ async function showProfile(root) {
     }
   }
 
-  // Social links
+  /*
+   * Social links.
+   */
   const socialContainer = root.querySelector('[data-social-links]');
 
   if (socialContainer) {
     const links = [
       ['GitHub', profile.github],
       ['LinkedIn', profile.linkedin],
+
       ...splitLinks(profile.links).map(url => [
         platformName(url),
         url
@@ -111,7 +129,9 @@ async function showProfile(root) {
     ].filter(([, url]) => url);
 
     const uniqueLinks = [
-      ...new Map(links.map(([name, url]) => [url, [name, url]])).values()
+      ...new Map(
+        links.map(([name, url]) => [url, [name, url]])
+      ).values()
     ];
 
     socialContainer.replaceChildren(
@@ -135,8 +155,12 @@ async function showProfile(root) {
     );
   }
 
-  // Request Number button
-  const requestButton = root.querySelector('[data-request-number]');
+  /*
+   * Request Number button.
+   */
+  const requestButton = root.querySelector(
+    '[data-request-number]'
+  );
 
   if (requestButton) {
     requestButton.hidden = !profile.requestEnabled;
@@ -145,7 +169,10 @@ async function showProfile(root) {
       const backend = await getBackend();
 
       if (backend?.ownerId) {
-        initContactRequest(requestButton, backend.ownerId);
+        initContactRequest(
+          requestButton,
+          backend.ownerId
+        );
       } else {
         requestButton.hidden = true;
       }
@@ -158,16 +185,24 @@ export const portfolio = {
   requiresAuth: false,
 
   async mount(root) {
-    showProfile(root);
+    await showProfile(root);
 
     const data = await getPortfolio();
-    const { projects, skills, status } = data;
+
+    const {
+      projects,
+      skills,
+      status
+    } = data;
 
     const empty = status === 'error'
       ? 'Progress data could not be loaded. Refresh to try again.'
       : 'No progress data available yet.';
 
-    [['progress', data.achievements], ['skills', skills]].forEach(([id, items]) => {
+    [
+      ['progress', data.achievements],
+      ['skills', skills]
+    ].forEach(([id, items]) => {
       const note = root.querySelector(`#${id} .note`);
 
       if (note) {
@@ -179,21 +214,32 @@ export const portfolio = {
     showTracker(root, data);
 
     const fill = (name, items) => {
-      root.querySelector(`[data-${name}]`)?.replaceChildren(...items);
+      root.querySelector(`[data-${name}]`)
+        ?.replaceChildren(...items);
     };
 
+    /*
+     * Projects.
+     */
     fill(
       'projects',
+
       projects.map(project =>
-        el('li', null,
+        el(
+          'li',
+          null,
           el('h3', project.name),
           el('p', project.summary)
         )
       )
     );
 
+    /*
+     * Skills.
+     */
     fill(
       'skills',
+
       skills.map(([name, value], index) => {
         const label = el(
           'label',
@@ -203,6 +249,7 @@ export const portfolio = {
         );
 
         const bar = el('progress', `${value}%`);
+
         bar.id = label.htmlFor = `skill-${index}`;
         bar.max = 100;
         bar.value = value;
@@ -211,8 +258,11 @@ export const portfolio = {
       })
     );
 
-    return () => ['projects', 'skills'].forEach(name => {
-      root.querySelector(`[data-${name}]`)?.replaceChildren();
-    });
+    return () => {
+      ['projects', 'skills'].forEach(name => {
+        root.querySelector(`[data-${name}]`)
+          ?.replaceChildren();
+      });
+    };
   }
 };
