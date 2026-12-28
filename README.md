@@ -1,4 +1,104 @@
-# Sahishnu's portfolio
+# SAHISHNU THEEBAN's PORTFOLIO
+
+A personal  portfolio and learning progress dashboard.
+
+**Tagline:** Learning to think like a defender.
+
+## Live Website
+
+https://sahishnu8123.github.io/portfolio/
+
+## GitHub Repository
+
+https://github.com/sahishnu8123/portfolio
+
+## Technology Stack
+
+- HTML5
+- CSS3
+- JavaScript ES Modules
+- Supabase PostgreSQL
+- Supabase Authentication
+- Supabase Storage
+- Supabase Edge Functions
+- GitHub Pages
+- GitHub Actions
+
+## Features
+
+### Public Portfolio
+
+- Personal profile
+- Profile photo
+- Education and professional introduction
+- Cybersecurity projects
+- Skills and achievements
+- Learning progress
+- Social media links
+- Public email contact
+- Private mobile-number request feature
+
+### Profile Management
+
+- Edit personal information
+- Upload and remove profile photo
+- Manage GitHub and LinkedIn links
+- Manage custom social links
+- Configure public email
+- Manage private mobile number
+
+### Admin Dashboard
+
+- Achievements management
+- Platform connections
+- Project management
+- Skills management
+- Resume upload
+- Progress tracking
+- Platform synchronization
+- Contact settings
+- Visitor contact requests
+
+### Contact Privacy
+
+The mobile number is stored separately from public profile information.
+
+Visitors cannot retrieve the private mobile number through the public profile.
+
+Visitors can submit a request using their name and email address.
+
+The owner can view and manage requests through the Admin dashboard.
+
+## Project Structure
+
+```text
+public/
+  index.html
+  setup.html
+  admin.html
+  account.html
+
+  assets/
+    icons/
+    images/
+
+  css/
+    base.css
+    forms.css
+    portfolio.css
+
+  js/
+    core/
+    components/
+    services/
+    features/
+
+supabase/
+  migrations/
+  functions/
+
+.github/
+  workflows/# Sahishnu's portfolio
 
 A modular cybersecurity portfolio builder with a learning progress dashboard.
 
