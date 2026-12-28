@@ -10,7 +10,6 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/portfolio.css">
 <link rel="stylesheet" href="css/cyber-background.css">
-
 <script type="module" src="js/main.js"></script>
 </head>
 
@@ -30,6 +29,7 @@
     <a href="#progress">Progress</a>
     <a href="#skills">Skills</a>
     <a href="#platforms">Platforms</a>
+    <a href="#connect">Contact</a>
     <a href="admin.html" data-owner-only hidden>Admin</a>
     <a href="account.html">Account</a>
   </nav>
@@ -38,16 +38,47 @@
 <main id="main">
 
 <section class="hero" aria-labelledby="headline">
+
   <div class="intro">
     <h1 id="headline">Learning to think like a defender.</h1>
-    <p data-about>I’m S. THEEBAN. I’m building my cybersecurity skills through hands-on projects and documenting what I learn.</p>
+
+    <p data-about>
+      I’m S. THEEBAN. I’m building my cybersecurity skills through hands-on projects and documenting what I learn.
+    </p>
+
     <a class="button" href="#projects">View my projects</a>
     <span data-resume></span>
   </div>
 
-  <figure class="portrait">
-    <img src="assets/images/portrait-placeholder.svg" alt="Placeholder for Theeban’s photo" width="400" height="500">
-  </figure>
+  <div class="portrait-area">
+    <figure class="portrait">
+      <img
+        src="assets/images/portrait-placeholder.svg"
+        alt="Theeban's profile photo"
+        width="400"
+        height="500"
+        data-portrait
+      >
+    </figure>
+
+    <section class="connect-card" aria-labelledby="connect-heading">
+      <h2 id="connect-heading">Let's Connect</h2>
+
+      <div class="contact-actions">
+        <a class="contact-button email-button" data-contact-email hidden>
+          <span aria-hidden="true">✉</span>
+          <span>Email</span>
+        </a>
+
+        <button class="contact-button request-button" type="button" data-request-number hidden>
+          <span aria-hidden="true">☎</span>
+          <span>Request Number</span>
+        </button>
+      </div>
+
+      <div class="social-links" data-social-links aria-label="Social profiles"></div>
+    </section>
+  </div>
 
   <dl class="profile">
     <dt>Title</dt>
@@ -58,10 +89,8 @@
 
     <dt>Education</dt>
     <dd data-education>Not added yet</dd>
-
-    <dt data-links-label hidden>Links</dt>
-    <dd data-links></dd>
   </dl>
+
 </section>
 
 <section id="projects" aria-labelledby="h-projects">
