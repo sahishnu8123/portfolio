@@ -412,7 +412,7 @@ export const admin = {
           textContent: title
         }),
         el(
-          'details',
+          'details', 
           { id: `add-${table}` },
           el('summary', {
             textContent: `Add to ${title.toLowerCase()}`
