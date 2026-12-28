@@ -4,31 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin dashboard</title>
+
 <link rel="icon" href="assets/icons/dragon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/forms.css">
 <link rel="stylesheet" href="css/portfolio.css">
+
 <script type="module" src="js/admin-main.js"></script>
-<style>select{font:inherit;width:100%;padding:.6rem;background:var(--surface);color:var(--text)}input[type=checkbox]{width:auto}</style>
+
+<style>
+select {
+  font: inherit;
+  width: 100%;
+  padding: .6rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+input[type=checkbox] {
+  width: auto;
+}
+
+.contact-admin {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.contact-admin h2 {
+  color: var(--cyan);
+}
+
+.request-item {
+  padding: 1rem;
+  margin: 1rem 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.request-item button {
+  margin: .5rem .5rem 0 0;
+}
+</style>
 </head>
+
 <body>
+
 <a class="skip" href="#main">Skip to content</a>
+
 <header class="top">
-  <a class="brand" href="index.html"><img src="assets/icons/dragon.svg" alt="" width="36" height="36">Portfolio</a>
-  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav id="nav" aria-label="Main"><a href="index.html">View portfolio</a></nav>
+  <a class="brand" href="index.html">
+    <img src="assets/icons/dragon.svg" alt="" width="36" height="36">
+    Portfolio
+  </a>
+
+  <button class="menu" type="button"
+    aria-expanded="false" aria-controls="nav">Menu</button>
+
+  <nav id="nav" aria-label="Main">
+    <a href="index.html">View portfolio</a>
+    <a href="setup.html">Edit profile</a>
+  </nav>
 </header>
+
 <main id="main">
+
 <section>
-<h1>Admin dashboard</h1>
-<p role="status" data-status></p>
-<p><a href="setup.html">Edit profile and photo</a>, <a href="account.html">sign in and publish</a></p>
-<div data-admin hidden>
-<dl class="stats" data-overview></dl>
-<div class="field"><label for="resume">Upload resume (PDF, up to 5 MB). It is public when your profile is published.</label><input id="resume" type="file" accept="application/pdf"></div>
-<div data-tables></div>
-</div>
+  <h1>Admin dashboard</h1>
+
+  <p role="status" data-status></p>
+
+  <p>
+    <a href="setup.html">Edit profile and photo</a>,
+    <a href="account.html">sign in and publish</a>
+  </p>
+
+  <div data-admin hidden>
+
+    <dl class="stats" data-overview></dl>
+
+    <!-- RESUME -->
+    <section>
+      <h2>Resume</h2>
+
+      <div class="field">
+        <label for="resume">
+          Upload resume (PDF, up to 5 MB).
+          It is public when your profile is published.
+        </label>
+
+        <input id="resume" type="file" accept="application/pdf">
+      </div>
+    </section>
+
+    <!-- CONTACT SETTINGS -->
+    <section class="contact-admin">
+      <h2>Contact settings</h2>
+
+      <p>Manage how visitors can contact you.</p>
+
+      <div class="field">
+        <label for="adminContactEmail">Public Gmail address</label>
+        <input
+          id="adminContactEmail"
+          type="email"
+          placeholder="yourname@gmail.com"
+          autocomplete="email"
+        >
+      </div>
+
+      <div class="field">
+        <label for="adminMobile">Private mobile number</label>
+        <input
+          id="adminMobile"
+          type="tel"
+          placeholder="+91XXXXXXXXXX"
+          autocomplete="tel"
+        >
+        <small>Your number will never be displayed publicly.</small>
+      </div>
+
+      <div class="field">
+        <label>
+          <input id="adminRequestEnabled" type="checkbox">
+          Allow visitors to request my mobile number
+        </label>
+      </div>
+
+      <button type="button" id="saveContactSettings">
+        Save contact settings
+      </button>
+
+      <p id="contactSettingsStatus" role="status"></p>
+    </section>
+
+    <!-- VISITOR REQUESTS -->
+    <section class="contact-admin">
+      <h2>Mobile number requests</h2>
+
+      <p>Visitors who requested your number will appear here.</p>
+
+      <div id="contactRequests">
+        <p>Requests will load here.</p>
+      </div>
+    </section>
+
+    <!-- EXISTING ADMIN TABLES -->
+    <section>
+      <h2>Portfolio management</h2>
+      <div data-tables></div>
+    </section>
+
+  </div>
 </section>
+
 </main>
+
 </body>
 </html>
