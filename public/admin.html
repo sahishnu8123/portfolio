@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin dashboard</title>
+<link rel="icon" href="assets/icons/dragon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/forms.css">
+<link rel="stylesheet" href="css/portfolio.css">
+<script type="module" src="js/admin-main.js"></script>
+<style>select{font:inherit;width:100%;padding:.6rem;background:var(--surface);color:var(--text)}input[type=checkbox]{width:auto}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html"><img src="assets/icons/dragon.svg" alt="" width="36" height="36">Portfolio</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="index.html">View portfolio</a></nav>
+</header>
+<main id="main">
+<section>
+<h1>Admin dashboard</h1>
+<p role="status" data-status></p>
+<p><a href="setup.html">Edit profile and photo</a>, <a href="account.html">sign in and publish</a></p>
+<div data-admin hidden>
+<dl class="stats" data-overview></dl>
+<div class="field"><label for="resume">Upload resume (PDF, up to 5 MB). It is public when your profile is published.</label><input id="resume" type="file" accept="application/pdf"></div>
+<div data-tables></div>
+</div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.platforms{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(19rem,100%),1fr));gap:1.25rem}
+.platforms li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.25rem}
+.platforms h2{display:flex;gap:.75rem;align-items:center;font-size:1.15rem}
+.platforms input{background:var(--bg)}
+.mark{flex:none;width:2.75rem;height:2.75rem;display:grid;place-items:center;border:2px solid var(--cyan);border-radius:8px;font-size:.8rem}
+.badge{color:var(--muted);margin:0}
+.state{color:var(--emerald);font-weight:600}

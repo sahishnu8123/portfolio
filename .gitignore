@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Generated at build time
+public/js/config.js
+public/data/github.json
+
+# Tooling
+node_modules/
+supabase/.temp/
+supabase/.branches/
+.wrangler/
+
+# OS, editor, logs
+.DS_Store
+Thumbs.db
+.vscode/
+*.log

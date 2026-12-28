@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account</title>
+<link rel="icon" href="assets/icons/dragon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/forms.css">
+<script type="module" src="js/account-main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="index.html"><img src="assets/icons/dragon.svg" alt="" width="36" height="36">Portfolio</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="index.html">View portfolio</a></nav>
+</header>
+<main id="main">
+<section class="narrow">
+<h1>Account</h1>
+<p role="status" data-status>Loading…</p>
+<form data-signin hidden>
+<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+<div class="field"><label for="password">Password for this portfolio</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+<button class="button">Sign in</button>
+</form>
+<div data-owner hidden>
+<p><label><input type="checkbox" data-publish style="width:auto"> Publish my profile</label></p>
+<div class="actions"><button class="button secondary" type="button" data-copy>Copy this browser’s profile to my account</button>
+<button class="button secondary" type="button" data-signout>Sign out</button></div>
+</div>
+</section>
+</main>
+</body>
+</html>
