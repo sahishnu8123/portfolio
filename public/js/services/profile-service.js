@@ -1,3 +1,4 @@
+
 import { getBackend, unwrap } from '../core/supabase.js';
 import {
   splitLinks,
@@ -79,18 +80,8 @@ export async function getProfile() {
     if (data) photo = await toDataUrl(data);
   }
 
-  // Private number is fetched only for the authenticated owner.
-  let mobileNumber = '';
-
-  const settings = await db.from('contact_settings')
-    .select('mobile_number')
-    .eq('user_id', userId)
-    .maybeSingle();
-
-  if (!settings.error && settings.data) {
-    mobileNumber = settings.data.mobile_number ?? '';
-  }
-
+  // Public profile data only.
+  // Never fetch or return the private mobile number here.
   return {
     ...checked({
       fullName: row.full_name,
@@ -106,7 +97,6 @@ export async function getProfile() {
       contactEmail: row.contact_email ?? '',
       photo
     }),
-    mobileNumber,
     requestEnabled: row.request_enabled ?? false
   };
 }
@@ -172,7 +162,7 @@ export async function saveProfile(profile) {
     .update({ contact_email: values.contactEmail || null })
     .eq('user_id', userId));
 
-  // Private number is stored separately.
+  // Private mobile number is stored separately.
   if (mobileNumber) {
     unwrap(await db.from('contact_settings').upsert({
       user_id: userId,
