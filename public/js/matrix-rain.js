@@ -1,4 +1,4 @@
-javascript
+
 const LOGO_URL = new URL('../assets/images/kali-dragon.png', import.meta.url).href;
 
 const FPS = 30;
