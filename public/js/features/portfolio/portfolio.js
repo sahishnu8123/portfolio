@@ -1,7 +1,10 @@
+
 import { getProfile } from '../../services/profile-service.js';
 import { splitLinks } from '../../services/profile-validation.js';
 import { showTracker } from './tracker.js';
 import { getPortfolio } from '../../services/portfolio-service.js';
+import { getBackend } from '../../core/supabase.js';
+import { initContactRequest } from './contact-request.js';
 
 function el(tag, text, ...children) {
   const node = document.createElement(tag);
@@ -76,6 +79,7 @@ async function showProfile(root) {
 
   if (portrait) {
     if (profile.photo) portrait.src = profile.photo;
+
     portrait.alt = profile.fullName
       ? `Portrait of ${profile.fullName}`
       : 'Profile photo';
@@ -131,12 +135,21 @@ async function showProfile(root) {
     );
   }
 
-  // Request Number visibility will be connected to private settings
-  // when the contact service and database migration are implemented.
+  // Request Number button
   const requestButton = root.querySelector('[data-request-number]');
 
   if (requestButton) {
     requestButton.hidden = !profile.requestEnabled;
+
+    if (profile.requestEnabled) {
+      const backend = await getBackend();
+
+      if (backend?.ownerId) {
+        initContactRequest(requestButton, backend.ownerId);
+      } else {
+        requestButton.hidden = true;
+      }
+    }
   }
 }
 
