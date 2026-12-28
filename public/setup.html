@@ -11,38 +11,148 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+
 <header class="top">
-  <a class="brand" href="index.html"><img src="assets/icons/dragon.svg" alt="" width="36" height="36">Portfolio</a>
+  <a class="brand" href="index.html">
+    <img src="assets/icons/dragon.svg" alt="" width="36" height="36">
+    Portfolio
+  </a>
   <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
-  <nav id="nav" aria-label="Main"><a href="index.html">View portfolio</a></nav>
+  <nav id="nav" aria-label="Main">
+    <a href="index.html">View portfolio</a>
+  </nav>
 </header>
+
 <main id="main">
 <section class="narrow">
+
 <h1>Set up your portfolio</h1>
-<p class="note">With the database connected, sign in on the <a href="account.html">Account page</a> before saving. Otherwise details stay in this browser. Don’t enter passwords or keys.</p>
+
+<p class="note">
+With the database connected, sign in on the
+<a href="account.html">Account page</a> before saving.
+Otherwise details stay in this browser.
+Don't enter passwords or keys.
+</p>
+
 <form novalidate>
 <fieldset disabled>
-<div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" aria-describedby="fullName-error" autocomplete="name" required><span class="error" id="fullName-error"></span></div>
-<div class="field"><label for="title">Professional title</label><input id="title" name="title" aria-describedby="title-error" required><span class="error" id="title-error"></span></div>
-<div class="field"><label for="education">Education</label><input id="education" name="education" aria-describedby="education-error" required><span class="error" id="education-error"></span></div>
-<div class="field"><label for="about">About me</label><span class="hint" id="about-hint">20 to 600 characters.</span><textarea id="about" name="about" aria-describedby="about-error about-hint" rows="5" required></textarea><span class="error" id="about-error"></span></div>
-<div class="field"><label for="github">GitHub URL</label><span class="hint" id="github-hint">Optional.</span><input id="github" name="github" aria-describedby="github-error github-hint" type="url"><span class="error" id="github-error"></span></div>
-<div class="field"><label for="linkedin">LinkedIn URL</label><span class="hint" id="linkedin-hint">Optional.</span><input id="linkedin" name="linkedin" aria-describedby="linkedin-error linkedin-hint" type="url"><span class="error" id="linkedin-error"></span></div>
-<div class="field"><label for="links">Other social links</label><span class="hint" id="links-hint">Optional. One https:// address per line, up to 5.</span><textarea id="links" name="links" aria-describedby="links-error links-hint" rows="3"></textarea><span class="error" id="links-error"></span></div>
-<div class="field"><label for="photo">Profile photograph</label>
-<span class="hint" id="photo-hint">JPEG, PNG or WebP, up to 5 MB, at least 200 × 200 pixels. Choose again to replace it.</span>
-<img class="preview" data-preview src="assets/images/portrait-placeholder.svg" alt="Photo preview">
-<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-hint photo-error">
+
+<div class="field">
+<label for="fullName">Full name</label>
+<input id="fullName" name="fullName" aria-describedby="fullName-error" autocomplete="name" required>
+<span class="error" id="fullName-error"></span>
+</div>
+
+<div class="field">
+<label for="title">Professional title</label>
+<input id="title" name="title" aria-describedby="title-error" required>
+<span class="error" id="title-error"></span>
+</div>
+
+<div class="field">
+<label for="education">Education</label>
+<input id="education" name="education" aria-describedby="education-error" required>
+<span class="error" id="education-error"></span>
+</div>
+
+<div class="field">
+<label for="about">About me</label>
+<span class="hint" id="about-hint">20 to 600 characters.</span>
+<textarea id="about" name="about" aria-describedby="about-error about-hint" rows="5" required></textarea>
+<span class="error" id="about-error"></span>
+</div>
+
+<div class="field">
+<label for="github">GitHub URL</label>
+<span class="hint" id="github-hint">Optional.</span>
+<input id="github" name="github" aria-describedby="github-error github-hint" type="url">
+<span class="error" id="github-error"></span>
+</div>
+
+<div class="field">
+<label for="linkedin">LinkedIn URL</label>
+<span class="hint" id="linkedin-hint">Optional.</span>
+<input id="linkedin" name="linkedin" aria-describedby="linkedin-error linkedin-hint" type="url">
+<span class="error" id="linkedin-error"></span>
+</div>
+
+<div class="field">
+<label for="links">Other social links</label>
+<span class="hint" id="links-hint">Optional. One https:// address per line, up to 5.</span>
+<textarea id="links" name="links" aria-describedby="links-error links-hint" rows="3"></textarea>
+<span class="error" id="links-error"></span>
+</div>
+
+<!-- NEW: Gmail contact -->
+<div class="field">
+<label for="contactEmail">Gmail address</label>
+<span class="hint">Optional. Displayed publicly with a clickable Gmail icon.</span>
+<input
+  id="contactEmail"
+  name="contactEmail"
+  type="email"
+  placeholder="yourname@gmail.com"
+  autocomplete="email"
+>
+<span class="error" id="contactEmail-error"></span>
+</div>
+
+<!-- NEW: Private mobile number -->
+<div class="field">
+<label for="mobileNumber">Private mobile number</label>
+<span class="hint">
+Optional. Visitors will see a Request Number button instead of your number.
+</span>
+<input
+  id="mobileNumber"
+  name="mobileNumber"
+  type="tel"
+  placeholder="+91XXXXXXXXXX"
+  autocomplete="tel"
+>
+<span class="error" id="mobileNumber-error"></span>
+</div>
+
+<div class="field">
+<label for="photo">Profile photograph</label>
+<span class="hint" id="photo-hint">
+JPEG, PNG or WebP, up to 5 MB, at least 200 × 200 pixels.
+Choose again to replace it.
+</span>
+
+<img
+  class="preview"
+  data-preview
+  src="assets/images/portrait-placeholder.svg"
+  alt="Photo preview"
+>
+
+<input
+  id="photo"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  aria-describedby="photo-hint photo-error"
+>
+
 <span class="error" id="photo-error" role="alert"></span>
-<button class="button secondary" type="button" data-remove hidden>Remove photo</button></div>
+
+<button class="button secondary" type="button" data-remove hidden>
+Remove photo
+</button>
+</div>
+
 </fieldset>
+
 <p role="status" data-status></p>
+
 <div class="actions">
 <button class="button" type="submit" data-save hidden>Save profile</button>
 <button class="button secondary" type="button" data-cancel hidden>Cancel</button>
 <button class="button secondary" type="button" data-edit hidden>Edit profile</button>
 <button class="button" type="button" data-continue disabled>Continue</button>
 </div>
+
 </form>
 </section>
 </main>
