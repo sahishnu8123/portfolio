@@ -1,4 +1,8 @@
-import { getProfile, saveProfile } from '../../services/profile-service.js';
+import {
+  getProfile,
+  getPrivateContactSettings,
+  saveProfile
+} from '../../services/profile-service.js';
 
 import {
   EMPTY_PROFILE,
@@ -16,7 +20,7 @@ export const setup = {
   requiresAuth: false,
 
   async mount(root) {
-    const $ = (selector) => root.querySelector(selector);
+    const $ = selector => root.querySelector(selector);
 
     const form = $('form');
     const fields = $('fieldset');
@@ -28,7 +32,7 @@ export const setup = {
     let dirty = false;
     let request = 0;
 
-    const say = (text) => {
+    const say = text => {
       status.textContent = text;
     };
 
@@ -37,7 +41,7 @@ export const setup = {
       $('[data-remove]').hidden = !photo;
     };
 
-    const showErrors = (errors) => {
+    const showErrors = errors => {
       for (const name of FIELDS) {
         const input = form.elements[name];
         const error = $(`#${name}-error`);
@@ -64,7 +68,7 @@ export const setup = {
       }
     };
 
-    const setEditing = (editing) => {
+    const setEditing = editing => {
       fields.disabled = !editing;
 
       $('[data-save]').hidden = !editing;
@@ -87,7 +91,7 @@ export const setup = {
 
       photo = data.photo ?? '';
       dirty = false;
-      request += 1;
+      request++;
 
       $('#photo-error').textContent = '';
 
@@ -95,8 +99,8 @@ export const setup = {
       showPhoto();
     };
 
-    form.addEventListener('input', (e) => {
-      if (e.target !== picker) {
+    form.addEventListener('input', event => {
+      if (event.target !== picker) {
         dirty = true;
       }
     });
@@ -154,8 +158,8 @@ export const setup = {
       say('Changes discarded.');
     });
 
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
 
       const input = {
         ...Object.fromEntries(new FormData(form)),
@@ -164,8 +168,9 @@ export const setup = {
 
       const { errors } = validateProfile(input);
 
-      // Validate private mobile number separately.
-      const mobileError = validateMobileNumber(input.mobileNumber);
+      const mobileError = validateMobileNumber(
+        input.mobileNumber
+      );
 
       if (mobileError) {
         errors.mobileNumber = mobileError;
@@ -177,9 +182,7 @@ export const setup = {
 
       if (first) {
         say('Fix the marked fields, then save again.');
-
         form.elements[first]?.focus();
-
         return;
       }
 
@@ -206,17 +209,27 @@ export const setup = {
       location.assign('admin.html');
     });
 
-    window.addEventListener('beforeunload', (e) => {
-      if (dirty) e.preventDefault();
+    window.addEventListener('beforeunload', event => {
+      if (dirty) event.preventDefault();
     });
 
     try {
       saved = await getProfile();
 
+      if (saved) {
+        const privateSettings =
+          await getPrivateContactSettings();
+
+        saved.mobileNumber =
+          privateSettings.mobileNumber;
+      }
+
     } catch (error) {
       console.error('Profile loading failed:', error);
 
-      say('Your saved profile could not be loaded. Refresh to retry.');
+      say(
+        'Your saved profile or private contact settings could not be loaded. Refresh to retry.'
+      );
     }
 
     reset();
